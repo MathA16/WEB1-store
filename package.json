@@ -7,10 +7,13 @@
   "type": "module",
   "main": "app.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "nodemon ./app.js",
     "start": "node ./app.js",
-    "contract:emit": "prisma contract emit"
+    "contract:emit": "prisma contract emit",
+    "migration:plan": "prisma migration plan",
+    "db:migrate": "prisma db migrate",
+    "db:verify": "prisma db verify",
+    "import:json": "node src/importarProdutos.js"
   },
   "dependencies": {
     "@prisma/orm-postgres": "^8.0.0-rc.25",

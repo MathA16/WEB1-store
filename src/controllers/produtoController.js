@@ -2,6 +2,7 @@ import {
   buscarTodosProdutos,
   buscarPorId,
   cadastrarProduto,
+  atualizarProduto
 } from "../repositories/produtoRepository.js";
 
 function formatarProduto(produto) {
@@ -67,8 +68,173 @@ async function salvarProduto(req, res) {
   return res.status(201).json(formatarProduto(produtoCriado));
 }
 
+async function atualizarProdutoCompleto(req, res) {
+  const id = Number(req.params.id);
+
+  // TODO 1: validar se o ID é um número inteiro positivo.
+  if (!Number.isInteger(id) || id <= 0) {
+    return res.status(400).json({
+      erro: "ID inválido.",
+    });
+  }
+
+  const { nome, preco, categoria } = req.body;
+
+  // TODO 2: validar se todos os campos foram informados.
+  if (
+    typeof nome !== "string" ||
+    nome.trim() === "" ||
+    typeof preco !== "number" ||
+    !Number.isFinite(preco) ||
+    preco < 0 ||
+    typeof categoria !== "string" ||
+    categoria.trim() === ""
+  ) {
+    return res.status(422).json({
+      erro: "Dados inválidos!",
+    });
+  }
+  // TODO 3: validar os tipos e os valores dos campos.
+  if (
+    typeof nome !== "string" ||
+    nome.trim() === "" ||
+    typeof preco !== "number" ||
+    !Number.isFinite(preco) ||
+    preco < 0 ||
+    typeof categoria !== "string" ||
+    categoria.trim() === ""
+  ) {
+    return res.status(422).json({
+      erro: "Dados inválidos!",
+    });
+  }
+  // TODO 4: preparar o objeto com os dados validados.
+  const dadosProduto = {
+    nome: nome.trim(),
+    preco,
+    categoria: categoria.trim(),
+  };
+
+  const produtoAtualizado = await atualizarProduto(
+    id,
+    dadosProduto
+  );
+
+  // TODO 5: verificar se o produto foi encontrado.
+  if (!produtoAtualizado) {
+    return res.status(404).json({
+      erro: "Produto não encontrado.",
+    });
+  }
+  // TODO 6: retornar o produto atualizado.
+  return res.json(formatarProduto(produtoAtualizado));
+}
+
+async function atualizarProdutoParcial(req, res) {
+  const id = Number(req.params.id);
+
+  // TODO 1: validar se o ID é um número inteiro positivo.
+  if (!Number.isInteger(id) || id <= 0) {
+    return res.status(400).json({
+      erro: "ID inválido.",
+    });
+  }
+
+  const dadosProduto = req.body;
+
+  // TODO 2: verificar se o corpo é um objeto válido.
+  if (
+    typeof dadosProduto !== "object" ||
+    dadosProduto === null ||
+    Array.isArray(dadosProduto)
+  ) {
+    return res.status(400).json({
+      erro: "Corpo da requisição inválido.",
+    });
+  }
+  // TODO 3: verificar se pelo menos um campo foi informado.
+  if (
+    !("nome" in dadosProduto) &&
+    !("preco" in dadosProduto) &&
+    !("categoria" in dadosProduto)
+  ) {
+    return res.status(422).json({
+      erro: "Nenhum campo para atualização informado.",
+    });
+  }
+  // TODO 4: verificar se os campos enviados são permitidos.
+  const camposPermitidos = ["nome", "preco", "categoria"];
+  const camposInvalidos = Object.keys(dadosProduto).filter(
+    (campo) => !camposPermitidos.includes(campo)
+  );
+
+  if (camposInvalidos.length > 0) {
+    return res.status(422).json({
+      erro: `Campos inválidos para atualização: ${camposInvalidos.join(", ")}`,
+    });
+  }
+  // TODO 5: validar somente os campos recebidos.
+  if ("nome" in dadosProduto) {
+    if (
+      typeof dadosProduto.nome !== "string" ||
+      dadosProduto.nome.trim() === ""
+    ) {
+      return res.status(422).json({
+        erro: "Campo 'nome' inválido.",
+      });
+    }
+    dadosProduto.nome = dadosProduto.nome.trim();
+  }
+
+  if ("preco" in dadosProduto) {
+    if (
+      typeof dadosProduto.preco !== "number" ||
+      !Number.isFinite(dadosProduto.preco) ||
+      dadosProduto.preco < 0
+    ) {
+      return res.status(422).json({
+        erro: "Campo 'preco' inválido.",
+      });
+    }
+  }
+
+  if ("categoria" in dadosProduto) {
+    if (
+      typeof dadosProduto.categoria !== "string" ||
+      dadosProduto.categoria.trim() === ""
+    ) {
+      return res.status(422).json({
+        erro: "Campo 'categoria' inválido.",
+      });
+    }
+    dadosProduto.categoria = dadosProduto.categoria.trim();
+  }
+  // TODO 6: preparar os dados para atualização.
+  const dadosAtualizacao = { ...dadosProduto };
+
+  if (dadosAtualizacao.preco !== undefined) {
+    dadosAtualizacao.preco = Number(dadosAtualizacao.preco).toFixed(2);
+  }
+
+  const produtoAtualizado = await atualizarProduto(
+    id,
+    dadosProduto
+  );
+
+  // TODO 7: verificar se o produto foi encontrado.
+  if (!produtoAtualizado) {
+    return res.status(404).json({
+      erro: "Produto não encontrado.",
+    });
+  }
+  // TODO 8: retornar o produto atualizado.
+  return res.json(formatarProduto(produtoAtualizado));
+}
+
 export {
   buscarProdutos,
   buscarProdutoPorId,
   salvarProduto,
+  atualizarProdutoCompleto,
+  atualizarProdutoParcial
 };

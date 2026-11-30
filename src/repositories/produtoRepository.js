@@ -18,8 +18,21 @@ async function cadastrarProduto(dadosProduto) {
   });
 }
 
+async function atualizarProduto(id, dadosProduto) {
+  const dadosAtualizacao = { ...dadosProduto };
+
+  if (dadosAtualizacao.preco !== undefined) {
+    dadosAtualizacao.preco = Number(dadosAtualizacao.preco).toFixed(2);
+  }
+
+  return await db.orm.public.Produto
+    .where({ id })
+    .update(dadosAtualizacao);
+}
+
 export {
   buscarTodosProdutos,
   buscarPorId,
   cadastrarProduto,
+  atualizarProduto
 };

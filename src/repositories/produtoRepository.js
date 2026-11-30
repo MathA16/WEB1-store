@@ -30,9 +30,16 @@ async function atualizarProduto(id, dadosProduto) {
     .update(dadosAtualizacao);
 }
 
+async function excluirProduto(id) {
+  return await db.orm.public.Produto
+    .where({ id })
+    .delete();
+}
+
 export {
   buscarTodosProdutos,
   buscarPorId,
   cadastrarProduto,
-  atualizarProduto
+  atualizarProduto,
+  excluirProduto
 };

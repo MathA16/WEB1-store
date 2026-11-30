@@ -2,7 +2,8 @@ import {
   buscarTodosProdutos,
   buscarPorId,
   cadastrarProduto,
-  atualizarProduto
+  atualizarProduto,
+  excluirProduto
 } from "../repositories/produtoRepository.js";
 
 function formatarProduto(produto) {
@@ -231,10 +232,33 @@ async function atualizarProdutoParcial(req, res) {
   return res.json(formatarProduto(produtoAtualizado));
 }
 
+async function excluirProdutoController(req, res) {
+  const id = Number(req.params.id);
+
+  // TODO 1: validar se o ID é um número inteiro positivo.
+  if (!Number.isInteger(id) || id <= 0) {
+    return res.status(400).json({
+      erro: "ID inválido.",
+    });
+  }
+
+  const produtoExcluido = await excluirProduto(id);
+
+  // TODO 2: verificar se o produto foi encontrado.
+  if (!produtoExcluido) {
+    return res.status(404).json({
+      erro: "Produto não encontrado.",
+    });
+  }
+  // TODO 3: retornar a resposta adequada para exclusão realizada.
+  return res.status(204).send();
+}
+
 export {
   buscarProdutos,
   buscarProdutoPorId,
   salvarProduto,
   atualizarProdutoCompleto,
-  atualizarProdutoParcial
+  atualizarProdutoParcial,
+  excluirProdutoController
 };

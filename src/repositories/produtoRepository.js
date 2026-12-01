@@ -1,6 +1,27 @@
 import { db } from "../prisma/db.ts";
 
-async function buscarTodosProdutos() {
+async function buscarTodosProdutos(filtros = {}) {
+  const { categoria, busca } = filtros;
+
+  if (categoria && busca) {
+    return await db.orm.public.Produto
+      .where({ categoria })
+      .where((p) => p.nome.ilike(`%${busca}%`))
+      .all();
+  }
+
+  if (categoria) {
+    return await db.orm.public.Produto
+      .where({ categoria })
+      .all();
+  }
+
+  if (busca) {
+    return await db.orm.public.Produto
+      .where((p) => p.nome.ilike(`%${busca}%`))
+      .all();
+  }
+
   return await db.orm.public.Produto.all();
 }
 

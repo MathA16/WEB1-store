@@ -16,7 +16,28 @@ function formatarProduto(produto) {
 }
 
 async function buscarProdutos(req, res) {
-  const produtos = await buscarTodosProdutos();
+  const { categoria, busca } = req.query;
+
+  // TODO 1: verificar se os parâmetros recebidos são strings.
+  if (categoria && typeof categoria !== "string" || busca && typeof busca !== "string") {
+    return res.status(400).json({
+      erro: "Parâmetros de consulta inválidos.",
+    });
+  }
+
+  const filtros = {
+    categoria: categoria ? categoria.trim() : undefined,
+    busca: busca ? busca.trim() : undefined,
+  };
+  // TODO 2: normalizar os valores, removendo espaços desnecessários.
+  const filtrosNormalizados = {
+    categoria: filtros.categoria ? filtros.categoria.trim() : undefined,
+    busca: filtros.busca ? filtros.busca.trim() : undefined,
+  };
+  // TODO 3: encaminhar os filtros ao Repository.
+  
+
+  const produtos = await buscarTodosProdutos(filtros);
 
   return res.json(produtos.map(formatarProduto));
 }
